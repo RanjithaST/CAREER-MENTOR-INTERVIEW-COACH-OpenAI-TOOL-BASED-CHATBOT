@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Mentor Chatbot</title>
+<style>
+    /* Basic reset */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    /* Body styling */
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background-color: #f4f4f9;
+        color: #333;
+    }
+
+    /* Chat container styling */
+    .chat-container {
+        width: 90%;
+        max-width: 600px;
+        height: 80vh;
+        background: #fff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /* Chat header styling */
+    .chat-header {
+        background-color: #1e90ff;
+        color: #fff;
+        padding: 10px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    /* Chat messages area */
+    .chat-messages {
+        flex: 1;
+        padding: 10px;
+        overflow-y: auto;
+        background-color: #f9f9f9;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-message {
+        margin-bottom: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        max-width: 80%;
+        word-wrap: break-word;
+    }
+
+    .user-message {
+        align-self: flex-end;
+        background-color: #1e90ff;
+        color: #fff;
+    }
+
+    .bot-message {
+        align-self: flex-start;
+        background-color: #e0e0e0;
+        color: #333;
+    }
+
+    /* Chat input area styling */
+    .chat-input {
+        display: flex;
+        padding: 10px;
+        border-top: 1px solid #ddd;
+        background-color: #fff;
+    }
+
+    .chat-input input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        outline: none;
+        font-size: 16px;
+    }
+
+    .chat-input button {
+        background-color: #1e90ff;
+        border: none;
+        color: #fff;
+        padding: 10px 20px;
+        margin-left: 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .chat-input button:hover {
+        background-color: #1c86ee;
+    }
+
+    /* Scrollbar styling */
+    .chat-messages::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+        background-color: #1e90ff;
+        border-radius: 10px;
+    }
+</style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">Career Mentor & Interview Coach</div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input">
+        <input type="text" id="user-input" placeholder="Type your message...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    // Function to add a new message to the chat
+    function addMessage(message, isUser) {
+        const chatMessages = document.getElementById('chat-messages');
+        const messageElement = document.createElement('div');
+        messageElement.classList.add('chat-message');
+        messageElement.classList.add(isUser ? 'user-message' : 'bot-message');
+    //     // if (!isUser) {
+    //     // messageElement.innerHTML = message;  // This will render the <br> tags as line breaks
+    // } else {
+    //     messageElement.innerHTML = message;
+    // }
+    if (!isUser) {
+        messageElement.innerHTML = ''; // Start with an empty message for typing effect
+        typeMessage(messageElement, message); // Start typing the bot's message
+    } else {
+        messageElement.innerHTML = message; // Display the user's message immediately
+    }
+
+        // messageElement.textContent = message;
+        // console.log(message);
+        chatMessages.appendChild(messageElement);
+        chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll to the bottom
+    }
+    function typeMessage(messageElement, message) {
+    const words = message.split(' ');
+    let index = 0;
+
+    function typeNextWord() {
+        if (index < words.length) {
+            messageElement.innerHTML += words[index] + ' ';
+            index++;
+            setTimeout(typeNextWord, 100); // Adjust delay for word-by-word effect
+        }
+    }
+
+    typeNextWord();
+}
+
+    // Function to send a message
+    async function sendMessage() {
+        const userInput = document.getElementById('user-input');
+        const userMessage = userInput.value.trim();
+        if (!userMessage) return;
+
+        // Add user message to chat
+        addMessage(userMessage, true);
+        userInput.value = ''; // Clear input field
+
+        // Add a typing indicator
+        const typingMessage = document.createElement('div');
+        typingMessage.classList.add('chat-message', 'bot-message');
+        typingMessage.textContent = "Typing...";
+        document.getElementById('chat-messages').appendChild(typingMessage);
+
+        // Simulate bot response (replace this with an API call)
+        const botResponse = await fetchBotResponse(userMessage);
+        
+        // Remove typing indicator and add bot response
+        typingMessage.remove();
+        addMessage(botResponse, false);
+    }
+
+    // Function to fetch bot response (Replace with actual API call)
+    async function fetchBotResponse(userMessage) {
+        try {
+            const response = await fetch("http://localhost:5000/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: userMessage })
+            });
+            const data = await response.json();
+            return data.reply || "I'm here to help with career and interview questions!";
+        } catch (error) {
+            return "Error fetching response. Please try again later.";
+        }
+    }
+</script>
+</body>
+</html>
